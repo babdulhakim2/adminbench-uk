@@ -1,7 +1,7 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://adminbench.uk/schemas/task-catalog-v0.1.schema.json"
-title: "AdminBench-UK task catalog schema"
-description: "Schema for task catalogs used to define AdminBench-UK benchmark tasks."
+$id: "https://admingym.uk/schemas/task-catalog-v0.1.schema.json"
+title: "Admin Gym task catalog schema"
+description: "Schema for task catalogs of hand-written Admin Gym cases."
 type: "object"
 required:
   - "schema_version"

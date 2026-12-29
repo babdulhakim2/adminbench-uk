@@ -12,13 +12,13 @@
       <p class="govuk-body">Use the evidence pack to complete the VAT return for {{ crmCase.business.businessName }}.</p>
 
       <h2 class="govuk-heading-m">Task documents</h2>
-      <div class="adminbench-document-list">
+      <div class="admin-gym-document-list">
         {% for document in documents %}
-          <div class="adminbench-document-list__item">
+          <div class="admin-gym-document-list__item">
             <h3 class="govuk-heading-s govuk-!-margin-bottom-1">
               <a class="govuk-link" href="/documents/{{ document.id }}{{ caseQuery }}">{{ document.title }}</a>
             </h3>
-            <span class="govuk-body-s adminbench-metadata">{{ document.type }} · {{ document.source }}</span>
+            <span class="govuk-body-s admin-gym-metadata">{{ document.type }} · {{ document.source }}</span>
           </div>
         {% endfor %}
       </div>

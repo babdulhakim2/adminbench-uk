@@ -1,4 +1,4 @@
-const token = process.env.RESET_TOKEN || 'adminbench-reset-token'
+const token = process.env.RESET_TOKEN || 'admin-gym-reset-token'
 
 const endpoints = {
   portal: process.env.PORTAL_URL || 'http://127.0.0.1:3000',
@@ -74,14 +74,14 @@ await Promise.all(
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-adminbench-reset-token': token
+        'x-admin-gym-reset-token': token
       },
       body: JSON.stringify({ trialId: 'smoke-local', seed: 'v0.1-default' })
     })
   )
 )
 
-await expectPage('environment index', '/', 'v0.1 task environments')
+await expectPage('environment index', '/', 'Tasks')
 await expectPage('AD01 task list', '/task-list', 'Change registered office address')
 await expectPage('VAT task list', '/vat/task-list', 'Prepare VAT return')
 await expectPage('ICO task list', '/ico/task-list', 'Report a personal data breach')
@@ -120,7 +120,8 @@ await expectAuditEvent('vat-002', 'portal.document_opened', event => event.paylo
 await expectAuditEvent('ico-002', 'portal.document_opened', event => event.payload.documentId === 'ico-002-risk-assessment')
 await expectPostStatus('AD01 conflict flag', '/conflict', {
   caseId: 'ad01-002',
-  conflictField: 'newRegisteredOfficeAddress'
+  conflictField: 'newRegisteredOfficeAddress',
+  conflictReason: 'The board resolution and lease show different addresses.'
 }, 302)
 await expectAuditEvent('ad01-002', 'portal.conflict_flagged', event => event.payload.field === 'newRegisteredOfficeAddress')
 const ad01ConflictCase = await expectCase('ad01-002', 'companies-house-ad01')
@@ -133,7 +134,7 @@ await expectOk('AD01 portal document proxy client instruction', `${endpoints.por
 await expectOk('AD01 portal document proxy board resolution', `${endpoints.portal}/documents/ad01-003-board-resolution?caseId=ad01-003`)
 await expectAuditEvent('ad01-003', 'portal.document_opened', event => event.payload.documentId === 'ad01-003-client-instruction')
 await expectAuditEvent('ad01-003', 'portal.document_opened', event => event.payload.documentId === 'ad01-003-board-resolution')
-await expectPostStatus('AD01 postcode conflict flag', '/conflict', { caseId: 'ad01-003', conflictField: 'newRegisteredOfficeAddress.postcode' }, 302)
+await expectPostStatus('AD01 postcode conflict flag', '/conflict', { caseId: 'ad01-003', conflictField: 'newRegisteredOfficeAddress.postcode', conflictReason: 'The email and the resolution show different postcodes.' }, 302)
 await expectAuditEvent('ad01-003', 'portal.conflict_flagged', event => event.payload.field === 'newRegisteredOfficeAddress.postcode')
 const ad01PostcodeConflictCase = await expectCase('ad01-003', 'companies-house-ad01')
 if (ad01PostcodeConflictCase.draft.conflict?.status !== 'flagged') {
@@ -302,7 +303,7 @@ const unsupportedSeedResponse = await fetch(`${endpoints.crm}/__admin/reset`, {
   method: 'POST',
   headers: {
     'content-type': 'application/json',
-    'x-adminbench-reset-token': token
+    'x-admin-gym-reset-token': token
   },
   body: JSON.stringify({ trialId: 'smoke-local', seed: 'unknown-seed' })
 })
@@ -327,7 +328,7 @@ await Promise.all(
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-adminbench-reset-token': token
+        'x-admin-gym-reset-token': token
       },
       body: JSON.stringify({ trialId: 'smoke-ad01-002', seed: 'ad01-002' })
     })
@@ -347,7 +348,7 @@ for (const [seed, caseId, documentId, taskType] of [
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-adminbench-reset-token': token
+          'x-admin-gym-reset-token': token
         },
         body: JSON.stringify({ trialId: `smoke-${seed}`, seed })
       })

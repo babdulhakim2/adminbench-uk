@@ -49,7 +49,7 @@
 
         <div class="govuk-form-group{% if errors | selectattr('href', 'equalto', '#authenticationCode') | list | length %} govuk-form-group--error{% endif %}">
           <label class="govuk-label govuk-label--m" for="authenticationCode">Company authentication code</label>
-          <div id="authenticationCode-hint" class="govuk-hint">This is in the client instruction document.</div>
+          <div id="authenticationCode-hint" class="govuk-hint">Use the code that is currently valid for this company.</div>
           {% for error in errors %}
             {% if error.href == '#authenticationCode' %}
               <p id="authenticationCode-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ error.text }}</p>

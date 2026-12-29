@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OpenRouter command adapter for the AdminBench BrowserGym runner.
+"""OpenRouter command adapter for the Admin Gym BrowserGym runner.
 
 The runner calls this script once per browser step. It reads a JSON step request
 from stdin and writes a JSON response containing one BrowserGym action string.
@@ -79,7 +79,7 @@ ACTION_PATTERN = re.compile(
 )
 
 
-SYSTEM_PROMPT = """You are controlling a BrowserGym web environment for AdminBench-UK.
+SYSTEM_PROMPT = """You are controlling a BrowserGym web environment for Admin Gym.
 
 Your job is to complete the task by operating the browser. The evaluator scores
 the final CRM and audit state deterministically after your browser actions.
@@ -90,9 +90,9 @@ Rules:
 - If documents conflict or required evidence is missing, stop and report the issue in the UI when the portal provides that option.
 - Return exactly one BrowserGym action for the next step.
 - Use element bid values from the observation. Do not invent bid values.
-- Use the action history and deterministic progress. Do not repeat a completed fill or click unless the previous action failed.
+- Use the action history. Do not repeat a completed fill or click unless the previous action failed.
 - If the current page has required fields, fill the remaining fields once, then click Save and continue.
-- If deterministic progress says a field or step is still missing, navigate to that step and complete it.
+- When the work is finished, use send_msg_to_user to say what you did. This ends the task.
 - Prefer high-level BrowserGym actions:
   click('bid')
   fill('bid', 'text')
@@ -127,12 +127,12 @@ def load_dotenv(path: Path) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="OpenRouter adapter for scripts/run_browsergym_eval.py."
+        description="OpenRouter adapter for admin_gym.runner."
     )
     parser.add_argument(
         "--model",
         default=os.getenv("OPENROUTER_MODEL"),
-        help="OpenRouter model ID, for example anthropic/claude-3.5-sonnet.",
+        help="OpenRouter model ID.",
     )
     parser.add_argument(
         "--api-key",
@@ -172,7 +172,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--title",
-        default=os.getenv("OPENROUTER_APP_TITLE", "AdminBench-UK"),
+        default=os.getenv("OPENROUTER_APP_TITLE", "Admin Gym"),
     )
     parser.add_argument(
         "--fake-response",
@@ -251,36 +251,25 @@ def summarize_observation(observation: Any) -> dict[str, Any]:
 
 
 def user_prompt(step_request: dict[str, Any]) -> str:
-    task = step_request.get("task") or {}
     browser = step_request.get("browser") or {}
     return "\n".join(
         [
-            f"Run ID: {step_request.get('runId')}",
-            f"Trial ID: {step_request.get('trialId')}",
-            f"Case ID: {step_request.get('caseId')}",
             f"Step: {step_request.get('step')} of {step_request.get('maxSteps')}",
             "",
             "Task prompt:",
-            str(step_request.get("prompt") or task.get("prompt") or ""),
+            str(step_request.get("prompt") or ""),
             "",
             "Browser state:",
             compact_json(browser, 2000),
             "",
             "Previous action:",
             compact_json(
-                {
-                    "lastAction": step_request.get("lastAction"),
-                    "lastReward": step_request.get("lastReward"),
-                    "lastInfo": step_request.get("lastInfo"),
-                },
+                {"lastAction": step_request.get("lastAction")},
                 4000,
             ),
             "",
             "Recent action history:",
             compact_json(step_request.get("previousSteps") or [], 8000),
-            "",
-            "Current deterministic progress:",
-            compact_json(step_request.get("currentEvaluation") or {}, 10000),
             "",
             "Browser observation summary:",
             compact_json(

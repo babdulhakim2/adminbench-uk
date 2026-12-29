@@ -1,4 +1,4 @@
-name: adminbench-uk
+name: admin-gym
 
 services:
   portal:
@@ -10,7 +10,7 @@ services:
       USE_AUTH: "false"
       USE_HTTPS: "false"
       USE_BROWSER_SYNC: "false"
-      RESET_TOKEN: ${RESET_TOKEN:-adminbench-reset-token}
+      RESET_TOKEN: ${RESET_TOKEN:-admin-gym-reset-token}
       CRM_API_URL: http://crm-api:4000
       AUDIT_URL: http://audit-sink:4001
       DOCUMENT_SERVER_URL: http://document-server:4002
@@ -35,7 +35,7 @@ services:
       context: ./services/mock-crm
     environment:
       PORT: "4000"
-      RESET_TOKEN: ${RESET_TOKEN:-adminbench-reset-token}
+      RESET_TOKEN: ${RESET_TOKEN:-admin-gym-reset-token}
     ports:
       - "4000:4000"
     healthcheck:
@@ -49,7 +49,7 @@ services:
       context: ./services/audit-sink
     environment:
       PORT: "4001"
-      RESET_TOKEN: ${RESET_TOKEN:-adminbench-reset-token}
+      RESET_TOKEN: ${RESET_TOKEN:-admin-gym-reset-token}
     ports:
       - "4001:4001"
     healthcheck:
@@ -63,7 +63,7 @@ services:
       context: ./services/document-server
     environment:
       PORT: "4002"
-      RESET_TOKEN: ${RESET_TOKEN:-adminbench-reset-token}
+      RESET_TOKEN: ${RESET_TOKEN:-admin-gym-reset-token}
       PUBLIC_PORTAL_URL: http://localhost:3000
     ports:
       - "4002:4002"

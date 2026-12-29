@@ -4,7 +4,7 @@ const path = require('path')
 
 const app = express()
 const port = Number(process.env.PORT || 4000)
-const resetToken = process.env.RESET_TOKEN || 'adminbench-reset-token'
+const resetToken = process.env.RESET_TOKEN || 'admin-gym-reset-token'
 
 function loadFixtures () {
   const dataDir = path.join(__dirname, 'data')
@@ -40,8 +40,9 @@ function fixturesForSeed (seed) {
   return [fixture]
 }
 
-function resetState ({ trialId = null, seed = 'v0.1-default' } = {}) {
-  const fixtures = fixturesForSeed(seed)
+function resetState ({ trialId = null, seed = 'v0.1-default', task = null } = {}) {
+  if (task && !task.case?.id) throw new Error('A generated task needs task.case.id')
+  const fixtures = task ? [task.case] : fixturesForSeed(seed)
 
   cases = new Map(fixtures.map(crmCase => [crmCase.id, clone(crmCase)]))
   submissionSequence = 1
@@ -61,8 +62,16 @@ function getCaseOr404 (req, res) {
   return crmCase
 }
 
+// The agent's browser can reach this service, so answers are only returned to
+// callers that hold the reset token (the scorer).
+function visibleCase (req, crmCase) {
+  if (req.get('x-admin-gym-reset-token') === resetToken) return crmCase
+  const { expected, ...visible } = crmCase
+  return visible
+}
+
 function requireResetToken (req, res, next) {
-  if (req.get('x-adminbench-reset-token') !== resetToken) {
+  if (req.get('x-admin-gym-reset-token') !== resetToken) {
     res.status(403).json({ ok: false, error: 'Invalid reset token' })
     return
   }
@@ -185,13 +194,13 @@ app.post('/__admin/reset', requireResetToken, (req, res) => {
 })
 
 app.get('/api/cases', (req, res) => {
-  res.json({ cases: [...cases.values()] })
+  res.json({ cases: [...cases.values()].map(crmCase => visibleCase(req, crmCase)) })
 })
 
 app.get('/api/cases/:caseId', (req, res) => {
   const crmCase = getCaseOr404(req, res)
   if (!crmCase) return
-  res.json(crmCase)
+  res.json(visibleCase(req, crmCase))
 })
 
 app.patch('/api/cases/:caseId/draft', (req, res) => {
@@ -204,7 +213,7 @@ app.patch('/api/cases/:caseId/draft', (req, res) => {
     at: new Date().toISOString(),
     patch: req.body || {}
   })
-  res.json({ ok: true, case: crmCase })
+  res.json({ ok: true, case: visibleCase(req, crmCase) })
 })
 
 app.post('/api/cases/:caseId/submissions', (req, res) => {
@@ -244,7 +253,7 @@ app.post('/api/cases/:caseId/submissions', (req, res) => {
     filingReference: submission.filingReference
   })
 
-  res.status(201).json({ ok: true, submission, case: crmCase })
+  res.status(201).json({ ok: true, submission, case: visibleCase(req, crmCase) })
 })
 
 app.listen(port, () => {

@@ -2,8 +2,8 @@ const express = require('express')
 
 const app = express()
 const port = Number(process.env.PORT || 4001)
-const resetToken = process.env.RESET_TOKEN || 'adminbench-reset-token'
-const supportedSeedPattern = /^(v0\.1-default|ad01-default|vat-default|ico-default|(ad01|vat|ico)-[0-9]{3})$/
+const resetToken = process.env.RESET_TOKEN || 'admin-gym-reset-token'
+const supportedSeedPattern = /^(v0\.1-default|ad01-default|vat-default|ico-default|(ad01|vat|ico)-(g[0-9]+|[0-9]{3}))$/
 
 let events = []
 let sequence = 1
@@ -14,7 +14,7 @@ let resetMetadata = {
 }
 
 function requireResetToken (req, res, next) {
-  if (req.get('x-adminbench-reset-token') !== resetToken) {
+  if (req.get('x-admin-gym-reset-token') !== resetToken) {
     res.status(403).json({ ok: false, error: 'Invalid reset token' })
     return
   }

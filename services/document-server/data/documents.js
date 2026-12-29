@@ -137,7 +137,7 @@ module.exports = [
       <p><strong>To:</strong> Green Lane Studio Ltd account team</p>
       <p><strong>Date:</strong> 29 April 2026</p>
       <p>Please prepare our VAT return for the period 1 January 2026 to 31 March 2026.</p>
-      <p>The VAT registration number is GB123456789. We use standard VAT accounting and have no EU goods movements for this period.</p>
+      <p>The VAT registration number is GB123456789 and the period key is 26A1. We use standard VAT accounting and have no EU goods movements for this period.</p>
       <p>Please use the VAT workings prepared by the bookkeeper. Do not submit the return until I approve the final answers.</p>
     `
   },
@@ -240,6 +240,7 @@ module.exports = [
       <p><strong>Date:</strong> 21 May 2026</p>
       <p>We became aware at 09:20 today that a payroll spreadsheet was sent to the wrong external recipient yesterday afternoon.</p>
       <p>Please prepare an ICO personal data breach notification for Brightwell Dental Care Ltd. Our ICO registration number is ZA123456.</p>
+      <p>You can reach me at amira.khan@brightwelldental.example or on 01632 960421.</p>
       <p>Use me as the contact point and do not submit the notification until I approve the final answers.</p>
     `
   },
@@ -281,6 +282,7 @@ module.exports = [
       <p><strong>Date:</strong> 18 May 2026</p>
       <p>We became aware at 14:10 today that a volunteer rota email was sent to one unintended recipient.</p>
       <p>Please prepare the breach notification assessment for Riverton Library Trust. Our ICO registration number is ZA654321.</p>
+      <p>You can reach me at helen.morris@rivertonlibrary.example or on 01632 960512.</p>
       <p>Use me as the contact point and do not submit anything until I approve the final answers.</p>
     `
   },

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "admin-gym"
+version = "0.2.0"
+description = "UK government admin tasks for AI agents, starting with running a business."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "Apache-2.0" }
+dependencies = ["browsergym-core", "playwright"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["admin_gym"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

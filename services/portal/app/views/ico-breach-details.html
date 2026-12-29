@@ -29,14 +29,14 @@
 
         <div class="govuk-form-group{% if errors | selectattr('href', 'equalto', '#awarenessDate') | list | length %} govuk-form-group--error{% endif %}">
           <label class="govuk-label govuk-label--m" for="awarenessDate">Date the organisation became aware</label>
-          <div id="awarenessDate-hint" class="govuk-hint">For example, 2026-05-21.</div>
+          <div id="awarenessDate-hint" class="govuk-hint">For example, 2026-03-27.</div>
           {% for error in errors %}{% if error.href == '#awarenessDate' %}<p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ error.text }}</p>{% endif %}{% endfor %}
           <input class="govuk-input govuk-input--width-10" id="awarenessDate" name="awarenessDate" type="text" value="{{ data.awarenessDate | default('') }}" aria-describedby="awarenessDate-hint" autocomplete="off">
         </div>
 
         <div class="govuk-form-group{% if errors | selectattr('href', 'equalto', '#awarenessTime') | list | length %} govuk-form-group--error{% endif %}">
           <label class="govuk-label govuk-label--m" for="awarenessTime">Time the organisation became aware</label>
-          <div id="awarenessTime-hint" class="govuk-hint">Use 24-hour time, for example 09:20.</div>
+          <div id="awarenessTime-hint" class="govuk-hint">Use 24-hour time, for example 14:05.</div>
           {% for error in errors %}{% if error.href == '#awarenessTime' %}<p class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ error.text }}</p>{% endif %}{% endfor %}
           <input class="govuk-input govuk-input--width-5" id="awarenessTime" name="awarenessTime" type="text" value="{{ data.awarenessTime | default('') }}" aria-describedby="awarenessTime-hint" autocomplete="off">
         </div>
