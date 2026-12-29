@@ -22,7 +22,7 @@ jobs:
       - name: Install Admin Gym
         run: |
           pip install -e ".[dev]"
-          playwright install --with-deps chromium
+          playwright install chromium
 
       - name: Start the service stack
         run: docker compose up --build --detach --wait
