@@ -1,4 +1,8 @@
-.PHONY: up down reset smoke evaluate browsergym-config browsergym-smoke browsergym-run lock-services
+.PHONY: install up down reset smoke test oracle lock-services
+
+install:
+	python3 -m pip install -e ".[dev]"
+	python3 -m playwright install chromium
 
 up:
 	docker compose up --build
@@ -12,17 +16,11 @@ reset:
 smoke:
 	node scripts/smoke-test.mjs
 
-evaluate:
-	python3 scripts/evaluate_run.py
+test:
+	python3 -m pytest
 
-browsergym-config:
-	python3 scripts/browsergym_adminbench.py --print-config
-
-browsergym-smoke:
-	python3 scripts/browsergym_adminbench.py --smoke --headless
-
-browsergym-run:
-	python3 scripts/run_browsergym_eval.py
+oracle:
+	python3 -m admin_gym.runner --oracle --tasks ad01,vat,ico
 
 lock-services:
 	npm run lock:services

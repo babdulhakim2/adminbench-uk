@@ -1,4 +1,4 @@
-const token = process.env.RESET_TOKEN || 'adminbench-reset-token'
+const token = process.env.RESET_TOKEN || 'admin-gym-reset-token'
 const trialId = process.env.TRIAL_ID || `manual-${Date.now()}`
 const seed = process.env.RESET_SEED || 'v0.1-default'
 
@@ -16,7 +16,7 @@ async function resetService ([name, baseUrl]) {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-adminbench-reset-token': token
+      'x-admin-gym-reset-token': token
     },
     body
   })

@@ -5,8 +5,8 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="govuk-caption-l">AdminBench-UK</span>
-      <h1 class="govuk-heading-xl">v0.1 task environments</h1>
+      <span class="govuk-caption-l">Admin Gym</span>
+      <h1 class="govuk-heading-xl">Tasks</h1>
 
       <ul class="govuk-list govuk-list--spaced">
         {% for environment in environments %}
@@ -15,7 +15,7 @@
               <a class="govuk-link" href="{{ environment.href }}">{{ environment.title }}</a>
             </h2>
             <p class="govuk-body govuk-!-margin-bottom-1">{{ environment.name }}</p>
-            <p class="govuk-body-s adminbench-metadata">Case {{ environment.caseId }}</p>
+            <p class="govuk-body-s admin-gym-metadata">Case {{ environment.caseId }}</p>
           </li>
         {% endfor %}
       </ul>

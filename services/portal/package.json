@@ -1,8 +1,8 @@
 {
-  "name": "@adminbench-uk/portal",
+  "name": "@admin-gym/portal",
   "version": "0.1.0",
   "private": true,
-  "description": "AdminBench-UK GOV.UK Prototype Kit portal.",
+  "description": "Admin Gym GOV.UK Prototype Kit portal.",
   "scripts": {
     "dev": "govuk-prototype-kit dev",
     "serve": "govuk-prototype-kit serve",

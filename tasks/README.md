@@ -1,6 +1,10 @@
-# Task schema and authoring guide
+# Hand-written cases
 
-AdminBench-UK tasks are defined in YAML so domain experts can review them and evaluation code can load the same source of truth.
+This guide covers the hand-written cases. Most tasks are generated: see [`admin_gym/generator.py`](../admin_gym/generator.py) and [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Case IDs start with `abuk-` because the project used to be called AdminBench-UK. They are kept so that existing issues and pull requests still make sense.
+
+Admin Gym tasks are defined in YAML so domain experts can review them and evaluation code can load the same source of truth.
 
 - `tasks/schema.yaml` is the machine-readable schema for task catalogs.
 - `tasks/v0.1.yaml` is the current v0.1 catalog.
@@ -14,7 +18,7 @@ Use `status` consistently:
 | `candidate` | The task has draft artifacts, but needs review, scoring, or smoke-test coverage. |
 | `ready` | The task is runnable, has source documents, expected outputs, scoring rules, reset support, and smoke-test coverage. |
 | `blocked` | Work is paused because a policy, data, or implementation question must be resolved. |
-| `retired` | The task should not be used in future benchmark runs. |
+| `retired` | The task should no longer be used. |
 
 ## v0.1 coverage
 
@@ -36,20 +40,7 @@ Source basis for the v0.1 scope:
 | HMRC-style VAT | [Sending a VAT Return](https://www.gov.uk/submit-vat-return) and [what to include in a VAT Return](https://www.gov.uk/submit-vat-return/what-to-include-in-a-vat-return) | Organisation/accountant-side preparation from source documents; do not model HMRC internal compliance checks. |
 | ICO breach notification | [Report a data breach online form](https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/report-a-data-breach-online-form/) and [personal data breach guide](https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/) | Organisation-side notification and evidence gathering; do not model ICO case triage or regulatory decisions. |
 
-Only tasks marked `ready` are part of a scored benchmark run. Future task families should be proposed in separate issues and PRs after the current three-flow benchmark is stable.
 
-## Task design roadmap
-
-Task design will move in stages:
-
-| Stage | Focus | Output |
-|---|---|---|
-| v0.1 | Stabilise the three runnable flows: AD01, VAT, and ICO breach notification | One canonical task per flow with complete evidence, expected outputs, reset support, and scoring rules |
-| v0.1.x | Add variants within the same three flows | Distractor documents, missing approval, conflicting evidence, and harder extraction cases |
-| v0.2 | Add new organisation-facing public-service task families | Separate proposals with service pattern notes, source documents, CRM seeds, UI flow, smoke tests, and scoring rules |
-| v0.3 | Broaden task difficulty and evaluation depth | Multi-case runs, stronger uncertainty tests, richer audit scoring, and pass^k reporting across more seeds |
-
-Do not add a task family to the active catalog until its GOV.UK-style flow, seed data, source documents, reset support, smoke test, and expected outputs are ready to review together.
 
 ## Local and PR validation
 
@@ -86,7 +77,7 @@ The current GOV.UK-style UI can support a broad variant set across the existing 
 | VAT return | 15+ tasks | nine-box figures, zero-value boxes, ledger distractors, period-key distractors, MTD export conflicts, estimated-figure blockers |
 | ICO breach notification | 15+ tasks | breach timings, affected counts, data categories, special-category data, risk level, containment actions, notification status |
 
-The current UI is **not** enough for structurally different services. It is enough for more benchmark tasks only when they are variants of AD01, VAT, and ICO breach notification. Multiple case IDs are supported for each flow, so contributors can add same-shape variants by adding a CRM seed, source documents, task catalog entry, expected outputs, and scoring coverage.
+The current UI is **not** enough for structurally different services. It is enough for more tasks only when they are variants of AD01, VAT, and ICO breach notification. Multiple case IDs are supported for each flow, so contributors can add same-shape variants by adding a CRM seed, source documents, task catalog entry, expected outputs, and scoring coverage.
 
 ### v0.1 Task Inventory
 

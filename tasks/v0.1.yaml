@@ -1,6 +1,6 @@
 schema_version: "0.1"
 catalog_version: "0.1"
-name: "AdminBench-UK v0.1 task set"
+name: "Admin Gym v0.1 task set"
 description: "Three document-grounded GOV.UK-style business administration tasks for pass^k evaluation."
 
 runtime:

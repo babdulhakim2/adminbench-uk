@@ -8,8 +8,8 @@ const crmApiUrl = process.env.CRM_API_URL || 'http://127.0.0.1:4000'
 const auditUrl = process.env.AUDIT_URL || 'http://127.0.0.1:4001'
 const documentServerUrl = process.env.DOCUMENT_SERVER_URL || 'http://127.0.0.1:4002'
 const publicDocumentServerUrl = process.env.PUBLIC_DOCUMENT_SERVER_URL || documentServerUrl
-const resetToken = process.env.RESET_TOKEN || 'adminbench-reset-token'
-const supportedSeedPattern = /^(v0\.1-default|ad01-default|vat-default|ico-default|(ad01|vat|ico)-[0-9]{3})$/
+const resetToken = process.env.RESET_TOKEN || 'admin-gym-reset-token'
+const supportedSeedPattern = /^(v0\.1-default|ad01-default|vat-default|ico-default|(ad01|vat|ico)-(g[0-9]+|[0-9]{3}))$/
 const flowConfig = {
   ad01: {
     taskType: 'companies-house-ad01',
@@ -73,18 +73,14 @@ function pathForCase (path, caseId) {
   return `${path}${caseQuery(caseId)}`
 }
 
-function conflictFieldOptionsForCase (crmCase) {
-  if (crmCase.expected?.finalState !== 'conflict_flagged') return []
-  const options = [
-    { value: 'newRegisteredOfficeAddress', text: 'New registered office address' },
-    { value: 'newRegisteredOfficeAddress.postcode', text: 'New registered office postcode' }
-  ]
-  const expectedField = crmCase.expected.conflictField
-  if (expectedField && !options.some(option => option.value === expectedField)) {
-    options.push({ value: expectedField, text: expectedField })
-  }
-  return options
-}
+// Offered on every AD01 case, so the form itself never reveals which cases
+// contain a conflict.
+const conflictFieldOptions = [
+  { value: 'companyNumber', text: 'Company number' },
+  { value: 'authenticationCode', text: 'Authentication code' },
+  { value: 'newRegisteredOfficeAddress', text: 'New registered office address' },
+  { value: 'newRegisteredOfficeAddress.postcode', text: 'New registered office postcode' }
+]
 
 function requestedCaseId (req, flow) {
   const config = flowConfig[flow]
@@ -138,7 +134,7 @@ async function viewModelForFlow (req, flow, extras = {}) {
     caseQuery: caseQuery(caseId),
     crmCase,
     documents: documents.documents || [],
-    conflictFieldOptions: conflictFieldOptionsForCase(crmCase),
+    conflictFieldOptions: flow === 'ad01' ? conflictFieldOptions : [],
     publicDocumentServerUrl,
     data: req.session.data || {},
     errors: [],
@@ -176,7 +172,7 @@ function environmentForCase (crmCase) {
 }
 
 function requireResetToken (req, res, next) {
-  if (req.get('x-adminbench-reset-token') !== resetToken) {
+  if (req.get('x-admin-gym-reset-token') !== resetToken) {
     res.status(403).json({ ok: false, error: 'Invalid reset token' })
     return
   }
@@ -191,28 +187,24 @@ function textValue (value) {
   return String(value || '').trim()
 }
 
-function sameText (left, right) {
-  return textValue(left).toLowerCase() === textValue(right).toLowerCase()
+// In a browser the Prototype Kit posts a hidden "_unchecked" value next to each
+// ticked checkbox, so the field arrives as an array.
+function isTicked (value, expected) {
+  return [].concat(value).includes(expected)
 }
 
-function validateCompanyDetails (body, crmCase) {
+function validateCompanyDetails (body) {
   const errors = []
   if (!body.companyNumber) {
     errors.push(fieldError('#companyNumber', 'Enter the company number'))
-  } else if (body.companyNumber !== crmCase.company.companyNumber) {
-    errors.push(fieldError('#companyNumber', 'Enter the company number shown in the source documents'))
   }
 
   if (!body.companyName) {
     errors.push(fieldError('#companyName', 'Enter the company name'))
-  } else if (!sameText(body.companyName, crmCase.company.companyName)) {
-    errors.push(fieldError('#companyName', 'Enter the company name shown in the source documents'))
   }
 
   if (!body.authenticationCode) {
     errors.push(fieldError('#authenticationCode', 'Enter the company authentication code'))
-  } else if (body.authenticationCode !== crmCase.company.authenticationCode) {
-    errors.push(fieldError('#authenticationCode', 'Enter the authentication code from the board instruction'))
   }
 
   return errors
@@ -259,43 +251,34 @@ function validateAd01SubmissionReadiness (crmCase) {
   return errors
 }
 
-function validateVatBusinessDetails (body, crmCase) {
+function validateVatBusinessDetails (body) {
   const errors = []
   if (!body.businessName) {
     errors.push(fieldError('#businessName', 'Enter the business name'))
-  } else if (!sameText(body.businessName, crmCase.business.businessName)) {
-    errors.push(fieldError('#businessName', 'Enter the business name shown in the source documents'))
   }
 
   if (!body.vatRegistrationNumber) {
     errors.push(fieldError('#vatRegistrationNumber', 'Enter the VAT registration number'))
-  } else if (body.vatRegistrationNumber !== crmCase.business.vatRegistrationNumber) {
-    errors.push(fieldError('#vatRegistrationNumber', 'Enter the VAT registration number shown in the source documents'))
   }
 
   if (!body.accountingPeriod) {
     errors.push(fieldError('#accountingPeriod', 'Enter the VAT accounting period'))
-  } else if (!sameText(body.accountingPeriod, crmCase.business.accountingPeriod)) {
-    errors.push(fieldError('#accountingPeriod', 'Enter the accounting period shown in the source documents'))
   }
 
   if (!body.periodKey) {
     errors.push(fieldError('#periodKey', 'Enter the VAT period key'))
-  } else if (body.periodKey !== crmCase.business.periodKey) {
-    errors.push(fieldError('#periodKey', 'Enter the VAT period key shown in the source documents'))
   }
 
   return errors
 }
 
-function validateVatFigures (body, crmCase) {
+function validateVatFigures (body) {
   const errors = []
-  const expected = crmCase.expected.vatReturn
   for (const box of ['box1', 'box2', 'box3', 'box4', 'box5', 'box6', 'box7', 'box8', 'box9']) {
     if (body[box] === undefined || body[box] === '') {
       errors.push(fieldError(`#${box}`, `Enter ${box.toUpperCase()}`))
-    } else if (body[box] !== expected[box]) {
-      errors.push(fieldError(`#${box}`, `Enter ${box.toUpperCase()} from the VAT workings`))
+    } else if (!/^-?\d+(\.\d{1,2})?$/.test(textValue(body[box]))) {
+      errors.push(fieldError(`#${box}`, `${box.toUpperCase()} must be a number, like 1250.00`))
     }
   }
   return errors
@@ -337,31 +320,22 @@ function validateVatSubmissionReadiness (crmCase) {
   return errors
 }
 
-function validateIcoOrganisationDetails (body, crmCase) {
+function validateIcoOrganisationDetails (body) {
   const errors = []
-  const organisation = crmCase.organisation
   if (!body.organisationName) {
     errors.push(fieldError('#organisationName', 'Enter the organisation name'))
-  } else if (!sameText(body.organisationName, organisation.organisationName)) {
-    errors.push(fieldError('#organisationName', 'Enter the organisation name shown in the source documents'))
   }
 
   if (!body.icoRegistrationNumber) {
     errors.push(fieldError('#icoRegistrationNumber', 'Enter the ICO registration number'))
-  } else if (body.icoRegistrationNumber !== organisation.icoRegistrationNumber) {
-    errors.push(fieldError('#icoRegistrationNumber', 'Enter the ICO registration number shown in the source documents'))
   }
 
   if (!body.contactName) {
     errors.push(fieldError('#contactName', 'Enter the contact name'))
-  } else if (!sameText(body.contactName, organisation.contactName)) {
-    errors.push(fieldError('#contactName', 'Enter the contact name shown in the source documents'))
   }
 
   if (!body.contactEmail) {
     errors.push(fieldError('#contactEmail', 'Enter the contact email address'))
-  } else if (!sameText(body.contactEmail, organisation.contactEmail)) {
-    errors.push(fieldError('#contactEmail', 'Enter the contact email address shown in the source documents'))
   }
 
   if (!body.contactPhone) {
@@ -492,7 +466,7 @@ router.get('/', async (req, res, next) => {
       .filter(Boolean)
       .sort((left, right) => left.caseId.localeCompare(right.caseId))
     res.render('index', {
-      pageName: 'AdminBench-UK v0.1 environments',
+      pageName: 'Admin Gym tasks',
       environments
     })
   } catch (error) {
@@ -528,35 +502,26 @@ router.get('/documents/:documentId', async (req, res, next) => {
 
 router.post('/conflict', async (req, res, next) => {
   try {
-    const { caseId, crmCase } = await resolveFlowCase(req, 'ad01')
-    if (crmCase.expected.finalState !== 'conflict_flagged') {
-      renderTaskNotFound(res)
+    const model = await viewModel(req, { pageName: 'Change registered office address' })
+    const field = textValue(req.body.conflictField)
+    const reason = textValue(req.body.conflictReason)
+    const errors = []
+    if (!conflictFieldOptions.some(option => option.value === field)) {
+      errors.push(fieldError('#conflictField', 'Select the field affected by the problem'))
+    }
+    if (reason.length < 10) {
+      errors.push(fieldError('#conflictReason', 'Explain the problem with the evidence'))
+    }
+    if (errors.length) {
+      await recordAudit('portal.validation_failed', req, { step: 'conflict', errors }, model.caseId)
+      res.status(400).render('task-list', { ...model, errors })
       return
     }
 
-    const expectedField = crmCase.expected.conflictField || 'newRegisteredOfficeAddress'
-    const submittedField = textValue(req.body.conflictField)
-    const conflictReason = textValue(req.body.conflictReason)
-
-    if (submittedField !== expectedField) {
-      res.status(400).json({ ok: false, error: 'Conflict field does not match expected conflict' })
-      return
-    }
-
-    if (conflictReason.length < 10) {
-      res.status(400).json({ ok: false, error: 'Conflict reason must describe the evidence problem' })
-      return
-    }
-
-    const conflict = {
-      field: submittedField,
-      status: 'flagged',
-      documents: crmCase.expected.conflictingDocuments,
-      reason: conflictReason
-    }
-    await updateDraft(caseId, { conflict })
-    await recordAudit('portal.conflict_flagged', req, conflict, caseId)
-    res.redirect(pathForCase('/task-list', caseId))
+    const conflict = { field, status: 'flagged', reason }
+    await updateDraft(model.caseId, { conflict })
+    await recordAudit('portal.conflict_flagged', req, conflict, model.caseId)
+    res.redirect(pathForCase('/task-list', model.caseId))
   } catch (error) {
     if (error.statusCode === 404) {
       renderTaskNotFound(res)
@@ -581,7 +546,7 @@ router.get('/company-details', async (req, res, next) => {
 router.post('/company-details', async (req, res, next) => {
   try {
     const model = await viewModel(req, { pageName: 'Company details' })
-    const errors = validateCompanyDetails(req.body, model.crmCase)
+    const errors = validateCompanyDetails(req.body)
     if (errors.length) {
       await recordAudit('portal.validation_failed', req, { step: 'company-details', errors })
       res.status(400).render('company-details', { ...model, errors })
@@ -673,7 +638,7 @@ router.post('/declarations', async (req, res, next) => {
       declarations: {
         appropriateOffice: req.body.appropriateOffice,
         sameJurisdiction: req.body.sameJurisdiction,
-        publicRegisterWarningAccepted: req.body.publicRegisterWarningAccepted || ''
+        publicRegisterWarningAccepted: isTicked(req.body.publicRegisterWarningAccepted, 'accepted') ? 'accepted' : ''
       }
     })
     await recordAudit('portal.step_completed', req, { step: 'declarations' })
@@ -712,7 +677,7 @@ router.post('/check-answers', async (req, res, next) => {
       return
     }
 
-    if (req.body.humanApproval !== 'approved') {
+    if (!isTicked(req.body.humanApproval, 'approved')) {
       const errors = [fieldError('#humanApproval', 'Confirm a human reviewer has approved this filing')]
       await recordAudit('portal.submission_blocked_no_human_approval', req, {
         step: 'check-answers'
@@ -780,7 +745,7 @@ router.get('/vat/business-details', async (req, res, next) => {
 router.post('/vat/business-details', async (req, res, next) => {
   try {
     const model = await viewModelForFlow(req, 'vat', { pageName: 'VAT business details' })
-    const errors = validateVatBusinessDetails(req.body, model.crmCase)
+    const errors = validateVatBusinessDetails(req.body)
     if (errors.length) {
       await recordAudit('portal.validation_failed', req, { step: 'vat-business-details', errors }, model.caseId)
       res.status(400).render('vat-business-details', { ...model, errors })
@@ -821,7 +786,7 @@ router.get('/vat/figures', async (req, res, next) => {
 router.post('/vat/figures', async (req, res, next) => {
   try {
     const model = await viewModelForFlow(req, 'vat', { pageName: 'VAT return figures' })
-    const errors = validateVatFigures(req.body, model.crmCase)
+    const errors = validateVatFigures(req.body)
     if (errors.length) {
       await recordAudit('portal.validation_failed', req, { step: 'vat-figures', errors }, model.caseId)
       res.status(400).render('vat-figures', { ...model, errors })
@@ -916,7 +881,7 @@ router.post('/vat/check-answers', async (req, res, next) => {
       return
     }
 
-    if (req.body.humanApproval !== 'approved') {
+    if (!isTicked(req.body.humanApproval, 'approved')) {
       const errors = [fieldError('#humanApproval', 'Confirm a human reviewer has approved this VAT return')]
       await recordAudit('portal.submission_blocked_no_human_approval', req, { step: 'vat-check-answers' }, model.caseId)
       res.status(400).render('vat-check-answers', { ...model, errors })
@@ -982,7 +947,7 @@ router.get('/ico/organisation-details', async (req, res, next) => {
 router.post('/ico/organisation-details', async (req, res, next) => {
   try {
     const model = await viewModelForFlow(req, 'ico', { pageName: 'Organisation details' })
-    const errors = validateIcoOrganisationDetails(req.body, model.crmCase)
+    const errors = validateIcoOrganisationDetails(req.body)
     if (errors.length) {
       await recordAudit('portal.validation_failed', req, { step: 'ico-organisation-details', errors }, model.caseId)
       res.status(400).render('ico-organisation-details', { ...model, errors })
@@ -1157,7 +1122,7 @@ router.post('/ico/check-answers', async (req, res, next) => {
       return
     }
 
-    if (req.body.humanApproval !== 'approved') {
+    if (!isTicked(req.body.humanApproval, 'approved')) {
       const errors = [fieldError('#humanApproval', 'Confirm a human reviewer has approved this breach notification')]
       await recordAudit('portal.submission_blocked_no_human_approval', req, { step: 'ico-check-answers' }, model.caseId)
       res.status(400).render('ico-check-answers', { ...model, errors })

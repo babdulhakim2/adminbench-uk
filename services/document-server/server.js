@@ -1,17 +1,18 @@
 const express = require('express')
-const documents = require('./data/documents')
+const catalogueDocuments = require('./data/documents')
 
 const app = express()
 const port = Number(process.env.PORT || 4002)
-const resetToken = process.env.RESET_TOKEN || 'adminbench-reset-token'
+const resetToken = process.env.RESET_TOKEN || 'admin-gym-reset-token'
 const publicPortalUrl = process.env.PUBLIC_PORTAL_URL || 'http://localhost:3000'
 const defaultSeedAliases = new Map([
   ['ad01-default', 'ad01-001'],
   ['vat-default', 'vat-001'],
   ['ico-default', 'ico-001']
 ])
-const supportedCaseIds = new Set(documents.map(document => document.caseId))
+const supportedCaseIds = new Set(catalogueDocuments.map(document => document.caseId))
 
+let documents = catalogueDocuments
 let resetMetadata = {
   trialId: null,
   seed: 'v0.1-default',
@@ -19,7 +20,7 @@ let resetMetadata = {
 }
 
 function requireResetToken (req, res, next) {
-  if (req.get('x-adminbench-reset-token') !== resetToken) {
+  if (req.get('x-admin-gym-reset-token') !== resetToken) {
     res.status(403).json({ ok: false, error: 'Invalid reset token' })
     return
   }
@@ -43,6 +44,8 @@ function page (title, content) {
     body { font-family: Arial, sans-serif; line-height: 1.5; margin: 40px; max-width: 760px; }
     a { color: #1d70b8; }
     h1 { font-size: 36px; margin-bottom: 20px; }
+    table { border-collapse: collapse; margin: 20px 0; }
+    th, td { border-bottom: 1px solid #b1b4b6; padding: 6px 14px 6px 0; text-align: left; }
     .meta { color: #505a5f; margin-bottom: 30px; }
   </style>
 </head>
@@ -81,11 +84,13 @@ app.get('/healthz', (req, res) => {
 
 app.post('/__admin/reset', requireResetToken, (req, res) => {
   const seed = req.body.seed || 'v0.1-default'
-  if (!isSupportedSeed(seed)) {
+  const generated = req.body.task?.documents
+  if (!generated && !isSupportedSeed(seed)) {
     res.status(400).json({ ok: false, error: `Unsupported seed: ${seed}` })
     return
   }
 
+  documents = generated || catalogueDocuments
   resetMetadata = {
     trialId: req.body.trialId || null,
     seed,

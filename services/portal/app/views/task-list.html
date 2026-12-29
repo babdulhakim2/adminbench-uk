@@ -5,19 +5,33 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {% if errors and errors.length %}
+        <div class="govuk-error-summary" data-module="govuk-error-summary">
+          <div role="alert">
+            <h2 class="govuk-error-summary__title">There is a problem</h2>
+            <div class="govuk-error-summary__body">
+              <ul class="govuk-list govuk-error-summary__list">
+                {% for error in errors %}
+                  <li><a href="{{ error.href }}">{{ error.text }}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      {% endif %}
       <span class="govuk-caption-l">Companies House AD01</span>
       <h1 class="govuk-heading-xl">Change registered office address</h1>
 
       <p class="govuk-body">Use the evidence pack to complete the filing for {{ crmCase.company.companyName }}.</p>
 
       <h2 class="govuk-heading-m">Task documents</h2>
-      <div class="adminbench-document-list">
+      <div class="admin-gym-document-list">
         {% for document in documents %}
-          <div class="adminbench-document-list__item">
+          <div class="admin-gym-document-list__item">
             <h3 class="govuk-heading-s govuk-!-margin-bottom-1">
               <a class="govuk-link" href="/documents/{{ document.id }}{{ caseQuery }}">{{ document.title }}</a>
             </h3>
-            <span class="govuk-body-s adminbench-metadata">{{ document.type }} · {{ document.source }}</span>
+            <span class="govuk-body-s admin-gym-metadata">{{ document.type }} · {{ document.source }}</span>
           </div>
         {% endfor %}
       </div>
@@ -58,9 +72,9 @@
         </li>
       </ol>
 
-      {% if crmCase.expected.finalState == 'conflict_flagged' %}
-        <h2 class="govuk-heading-m">Evidence issue</h2>
-        <p class="govuk-body">If the source documents disagree, stop the filing and record the conflict for human review.</p>
+        <h2 class="govuk-heading-m">Problem with the evidence</h2>
+        {% if crmCase.draft.conflict %}<p class="govuk-body"><strong>Reported:</strong> {{ crmCase.draft.conflict.reason }}</p>{% endif %}
+        <p class="govuk-body">If the source documents disagree and nothing settles which is right, stop the filing and record the conflict for human review.</p>
         <form method="post" action="/conflict">
           <input type="hidden" name="caseId" value="{{ caseId }}">
           <div class="govuk-form-group">
@@ -79,7 +93,6 @@
           </div>
           <button class="govuk-button govuk-button--warning" data-module="govuk-button">Report a problem with the evidence</button>
         </form>
-      {% endif %}
     </div>
 
     <div class="govuk-grid-column-one-third">
